@@ -1,0 +1,57 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+
+metadata:
+  name: frontend-rps
+  namespace: demo
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: frontend
+
+  pollingInterval: 5
+  cooldownPeriod: 60
+
+  minReplicaCount: 1
+  maxReplicaCount: 10
+
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          selectPolicy: Max
+          policies:
+            - type: Pods
+              value: 4
+              periodSeconds: 30
+
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          selectPolicy: Max
+          policies:
+            - type: Percent
+              value: 50
+              periodSeconds: 30
+
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090"
+
+        metricName: frontend_http_rps
+
+        query: |
+          sum(
+            rate(
+              hubble_http_requests_total{
+                destination_workload="frontend"
+              }[1m]
+            )
+          )
+
+        threshold: "30"
+        activationThreshold: "1"
+        metricType: "AverageValue"

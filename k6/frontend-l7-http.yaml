@@ -1,0 +1,18 @@
+# Policy bật bộ phân tích L7 (HTTP) cho frontend để Hubble xuất metric hubble_http_*
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: l7-observability-frontend
+  namespace: demo
+spec:
+  endpointSelector:
+    matchLabels:
+      app: frontend
+  ingress:
+    - toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - {}

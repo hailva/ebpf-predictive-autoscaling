@@ -1,0 +1,50 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+
+metadata:
+  name: frontend-predictive
+  namespace: demo
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: frontend
+
+  pollingInterval: 5
+  cooldownPeriod: 60
+
+  minReplicaCount: 1
+  maxReplicaCount: 10
+
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          selectPolicy: Max
+          policies:
+            - type: Pods
+              value: 4
+              periodSeconds: 30
+            - type: Percent
+              value: 100
+              periodSeconds: 30
+
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          selectPolicy: Max
+          policies:
+            - type: Percent
+              value: 50
+              periodSeconds: 30
+
+  triggers:
+    - type: metrics-api
+      metadata:
+        url: "http://predictive-scaler.demo.svc.cluster.local:8000/predict"
+        format: "json"
+        valueLocation: "desired_replicas"
+        targetValue: "1"
+        metricType: "AverageValue"
+        timeout: "3s"
