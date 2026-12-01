@@ -3,7 +3,7 @@
 // Mục đích: đây là kịch bản QUAN TRỌNG NHẤT của đồ án.
 // Tải nhảy từ 10 lên 200 RPS (gấp 20 lần) chỉ trong 5 giây.
 // HPA sẽ phản ứng chậm (cold start), Predictive Scaler kỳ vọng nhanh hơn.
-// Tổng thời gian: ~6 phút
+// Tổng thời gian: ~9 phút
 // Chạy: k6 run -e BASE_URL=http://100.x.y.z:30080 -e MODE=predictive -e RUN=1 02-spike.js
 // =====================================================
 import { sendOneRequest, THRESHOLDS, makeSummary } from './common.js';
@@ -24,7 +24,7 @@ export const options = {
         { duration: '5s', target: SPIKE },   // 2. SPIKE: tăng vọt trong 5 giây
         { duration: '2m', target: SPIKE },   // 3. Giữ tải đỉnh
         { duration: '5s', target: BASE },    // 4. Tải rớt đột ngột
-        { duration: '2m', target: BASE },    // 5. Quan sát scale-in (giảm Pod)
+        { duration: '6m', target: BASE },    // 5. Quan sát scale-in (giảm Pod)
       ],
     },
   },
